@@ -1,74 +1,303 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { Button } from "./ui/button";
+import { Menu, X, ChevronDown } from "lucide-react";
+import teslaLogo from "@assets/logo.svg";
+
+const vehicleLinks = [
+  { name: "Model S", href: "https://www.tesla.com/models", sub: ["Learn", "Order"] },
+  { name: "Model 3", href: "https://www.tesla.com/model3", sub: ["Learn", "Order"] },
+  { name: "Model Y", href: "https://www.tesla.com/modely", sub: ["Learn", "Order"] },
+  { name: "Model X", href: "https://www.tesla.com/modelx", sub: ["Learn", "Order"] },
+  { name: "Cybertruck", href: "https://www.tesla.com/cybertruck", sub: ["Learn", "Order"] },
+  { name: "Roadster", href: "https://www.tesla.com/roadster", sub: ["Learn"] },
+];
+
+const vehicleResources = [
+  "Current Offers", "Demo Drive", "Trade-in", "Pre-Owned",
+  "Help Me Choose", "Compare", "Safety", "Fleet", "Semi", "Robotaxi",
+];
+
+const energyLinks = [
+  { name: "Solar Panels", href: "https://www.tesla.com/solarpanels" },
+  { name: "Solar Roof", href: "https://www.tesla.com/solarroof" },
+  { name: "Powerwall", href: "https://www.tesla.com/powerwall" },
+  { name: "Megapack", href: "https://www.tesla.com/megapack" },
+];
+
+const chargingLinks = [
+  { name: "Charging", href: "https://www.tesla.com/charging" },
+  { name: "Home Charging", href: "https://www.tesla.com/home-charging" },
+  { name: "Supercharging", href: "https://www.tesla.com/supercharger" },
+  { name: "Wall Connector", href: "https://www.tesla.com/commercial-wall-connector" },
+];
+
+const discoverLinks = [
+  "Demo Drive", "Insurance", "Current Offers", "Learn",
+  "Video Guides", "Customer Stories", "Events", "Safety",
+];
+
+const shopLinks = ["Charging", "Vehicle Accessories", "Apparel", "Lifestyle"];
+
+const navItems = [
+  { label: "Vehicles", megaMenu: "vehicles" },
+  { label: "Energy", megaMenu: "energy" },
+  { label: "Charging", megaMenu: "charging" },
+  { label: "Discover", megaMenu: "discover" },
+  { label: "Shop", megaMenu: "shop" },
+];
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleMouseEnter = (menu: string) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setActiveMenu(menu);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => setActiveMenu(null), 200);
+  };
+
   return (
-    <motion.header
-      className={`fixed top-0 w-full z-50 transition-colors duration-300 ${
-        scrolled ? "bg-black/90 backdrop-blur-md border-b border-white/10" : "bg-transparent"
-      }`}
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-    >
-      <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 z-50 relative">
-          <svg className="w-24 h-auto fill-current text-white" viewBox="0 0 342 45" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 0h84.5v13.5H49.1v31H35.4v-31H0V0zm94.5 0h81.9v13.5h-68.2v1.8h64.7v13.5h-64.7v2.2h68.2v13.5H94.5V0zm131.7 0H200c-15.5 0-25 11.2-25 24 0 12.3 8.3 21 21.6 21h25v-13.5h-21.6c-4.9 0-7.9-3.4-7.9-7.5h54.1V0zm-38.8 13.5h-11.4c-4.9 0-7.9 3.4-7.9 7.5 0 4.5 3.3 7.5 7.9 7.5h11.4v-15zM242 0h13.7v31h46.2v13.5H242V0zm100 0L326.6 44.5h-14.8l8.3-20.7L308.2 0h15l5.8 15.3L334.8 0h7.2z"/>
-          </svg>
-        </Link>
+    <>
+      <motion.header
+        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+          scrolled || activeMenu
+            ? "bg-[#171a20]/95 backdrop-blur-md"
+            : "bg-transparent"
+        }`}
+        initial={{ y: -80 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      >
+        <div className="flex items-center justify-between px-8 h-14">
+          <Link href="/" className="flex items-center z-50 relative">
+            <img src={teslaLogo} alt="Tesla" className="h-4 w-auto invert brightness-200" />
+          </Link>
 
-        <nav className="hidden md:flex items-center gap-8 font-medium text-sm tracking-wider">
-          <a href="#models" className="text-white hover:text-white/70 transition-colors">Models</a>
-          <a href="#cybertruck" className="text-white hover:text-white/70 transition-colors">Cybertruck</a>
-          <a href="#community" className="text-white hover:text-white/70 transition-colors">Community</a>
-        </nav>
+          <nav
+            className="hidden lg:flex items-center gap-2"
+            onMouseLeave={handleMouseLeave}
+          >
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                onMouseEnter={() => handleMouseEnter(item.megaMenu)}
+                className={`px-4 py-4 text-sm font-medium text-white/90 hover:text-white transition-colors flex items-center gap-1 ${
+                  activeMenu === item.megaMenu ? "text-white" : ""
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
-        <div className="hidden md:flex items-center gap-4">
-          <Button variant="destructive" className="bg-[#E31937] hover:bg-[#E31937]/90 text-white font-semibold tracking-wide rounded-none px-8 py-5 uppercase text-xs">
-            Order Now
-          </Button>
+          <div className="hidden lg:flex items-center gap-1">
+            <a
+              href="#"
+              className="px-4 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors"
+            >
+              Demo Drive
+            </a>
+            <a
+              href="#community"
+              className="px-4 py-2 text-sm font-medium text-white/90 hover:text-white transition-colors"
+            >
+              Community
+            </a>
+            <a
+              href="https://www.tesla.com/models/design"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-2 px-5 py-2 text-sm font-semibold bg-white text-[#171a20] hover:bg-white/90 transition-colors rounded-sm"
+            >
+              Order Now
+            </a>
+          </div>
+
+          <button
+            className="lg:hidden z-50 relative text-white"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
 
-        <button 
-          className="md:hidden z-50 relative text-white"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+        <AnimatePresence>
+          {activeMenu && (
+            <motion.div
+              key={activeMenu}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="bg-[#171a20]/98 backdrop-blur-xl border-t border-white/5 shadow-2xl"
+              onMouseEnter={() => {
+                if (timeoutRef.current) clearTimeout(timeoutRef.current);
+              }}
+              onMouseLeave={handleMouseLeave}
+            >
+              <div className="max-w-6xl mx-auto px-8 py-8">
+                {activeMenu === "vehicles" && (
+                  <div className="flex gap-12">
+                    <div className="flex gap-8 flex-1">
+                      {vehicleLinks.map((v) => (
+                        <div key={v.name} className="flex flex-col gap-1 min-w-[80px]">
+                          <a
+                            href={v.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-semibold text-white hover:text-white/70 transition-colors"
+                          >
+                            {v.name}
+                          </a>
+                          {v.sub.map((s) => (
+                            <a
+                              key={s}
+                              href={v.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-white/50 hover:text-white/80 transition-colors"
+                            >
+                              {s}
+                            </a>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-l border-white/10 pl-12 min-w-[200px]">
+                      <p className="text-xs uppercase tracking-widest text-white/30 mb-3">Resources</p>
+                      <div className="flex flex-col gap-2">
+                        {vehicleResources.map((r) => (
+                          <a key={r} href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+                            {r}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeMenu === "energy" && (
+                  <div className="flex gap-12">
+                    <div className="flex gap-8 flex-1">
+                      {energyLinks.map((e) => (
+                        <div key={e.name} className="flex flex-col gap-1">
+                          <a
+                            href={e.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-semibold text-white hover:text-white/70 transition-colors"
+                          >
+                            {e.name}
+                          </a>
+                          <a href={e.href} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 hover:text-white/80">Learn</a>
+                          <a href={e.href} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 hover:text-white/80">Order</a>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-l border-white/10 pl-12 min-w-[200px]">
+                      <p className="text-xs uppercase tracking-widest text-white/30 mb-3">Resources</p>
+                      {["Why Solar", "Incentives", "Schedule a Consultation", "Commercial", "Utilities"].map((r) => (
+                        <a key={r} href="#" className="block text-sm text-white/60 hover:text-white transition-colors mb-2">{r}</a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeMenu === "charging" && (
+                  <div className="flex gap-12">
+                    <div className="flex gap-8 flex-1">
+                      {chargingLinks.map((c) => (
+                        <div key={c.name} className="flex flex-col gap-1">
+                          <a href={c.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-white hover:text-white/70 transition-colors">
+                            {c.name}
+                          </a>
+                          <a href={c.href} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 hover:text-white/80">Learn</a>
+                          <a href={c.href} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 hover:text-white/80">Find</a>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-l border-white/10 pl-12 min-w-[200px]">
+                      {["Help Me Charge", "Charging Calculator", "Charging With NACS", "Host a Supercharger"].map((r) => (
+                        <a key={r} href="#" className="block text-sm text-white/60 hover:text-white transition-colors mb-2">{r}</a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeMenu === "discover" && (
+                  <div className="grid grid-cols-3 gap-4">
+                    {discoverLinks.map((d) => (
+                      <a key={d} href="#" className="text-sm text-white/60 hover:text-white transition-colors py-1">{d}</a>
+                    ))}
+                  </div>
+                )}
+
+                {activeMenu === "shop" && (
+                  <div className="flex gap-8">
+                    {shopLinks.map((s) => (
+                      <a key={s} href="https://shop.tesla.com" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-white hover:text-white/70 transition-colors">
+                        {s}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-0 left-0 w-full h-screen bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 z-40"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#171a20]/98 backdrop-blur-xl flex flex-col overflow-y-auto"
           >
-            <a href="#models" onClick={() => setMobileMenuOpen(false)} className="text-2xl font-bold text-white uppercase tracking-widest">Models</a>
-            <a href="#cybertruck" onClick={() => setMobileMenuOpen(false)} className="text-2xl font-bold text-white uppercase tracking-widest">Cybertruck</a>
-            <a href="#community" onClick={() => setMobileMenuOpen(false)} className="text-2xl font-bold text-white uppercase tracking-widest">Community</a>
-            <Button variant="destructive" className="mt-8 bg-[#E31937] hover:bg-[#E31937]/90 text-white font-bold tracking-widest rounded-none px-12 py-6 uppercase text-sm">
-              Order Now
-            </Button>
+            <div className="flex justify-between items-center px-8 h-14 border-b border-white/10">
+              <img src={teslaLogo} alt="Tesla" className="h-4 w-auto invert brightness-200" />
+              <button onClick={() => setMobileMenuOpen(false)} className="text-white">
+                <X size={22} />
+              </button>
+            </div>
+            <nav className="flex flex-col px-8 py-6 gap-0">
+              {[...navItems.map(i => i.label), "Demo Drive", "Community"].map((item) => (
+                <a
+                  key={item}
+                  href={item === "Community" ? "#community" : "#"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-4 text-base font-medium text-white border-b border-white/10 flex items-center justify-between"
+                >
+                  {item}
+                  <ChevronDown size={16} className="text-white/40" />
+                </a>
+              ))}
+              <a
+                href="https://www.tesla.com/models/design"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 px-6 py-3 text-sm font-semibold bg-white text-[#171a20] rounded-sm text-center"
+              >
+                Order Now
+              </a>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }

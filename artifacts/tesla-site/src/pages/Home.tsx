@@ -1,8 +1,13 @@
 import { Navigation } from "@/components/Navigation";
 import { Hero } from "@/components/Hero";
+import { VehicleGridSection } from "@/components/VehicleGridSection";
 import { ModelShowcase } from "@/components/ModelShowcase";
+import { FSDSection } from "@/components/FSDSection";
+import { EnergySection } from "@/components/EnergySection";
+import { ChargingSection } from "@/components/ChargingSection";
 import { CommunityChat } from "@/components/CommunityChat";
 import { Footer } from "@/components/Footer";
+import { QuickActionsBar } from "@/components/QuickActionsBar";
 
 const models = [
   {
@@ -13,9 +18,9 @@ const models = [
     specs: {
       range: "396 mi",
       acceleration: "1.99 s",
-      topSpeed: "200 mph"
+      topSpeed: "200 mph",
     },
-    reverse: false
+    reverse: false,
   },
   {
     id: "model-3",
@@ -25,45 +30,45 @@ const models = [
     specs: {
       range: "341 mi",
       acceleration: "3.1 s",
-      topSpeed: "162 mph"
+      topSpeed: "162 mph",
     },
-    reverse: true
+    reverse: true,
   },
   {
     id: "model-x",
     name: "Model X",
-    tagline: "Utility meets Performance",
+    tagline: "Utility Meets Performance",
     image: "/src/assets/model-x.png",
     specs: {
       range: "326 mi",
       acceleration: "2.5 s",
-      topSpeed: "149 mph"
+      topSpeed: "149 mph",
     },
-    reverse: false
+    reverse: false,
   },
   {
     id: "model-y",
     name: "Model Y",
-    tagline: "Room for Everyone",
+    tagline: "America's Best Selling Vehicle",
     image: "/src/assets/model-y.png",
     specs: {
       range: "310 mi",
       acceleration: "3.5 s",
-      topSpeed: "155 mph"
+      topSpeed: "155 mph",
     },
-    reverse: true
+    reverse: true,
   },
   {
     id: "cybertruck",
     name: "Cybertruck",
-    tagline: "Better utility than a truck with more performance than a sports car",
+    tagline: "Built for any planet",
     image: "/src/assets/cybertruck.png",
     specs: {
       range: "340 mi",
       acceleration: "2.6 s",
-      topSpeed: "130 mph"
+      topSpeed: "130 mph",
     },
-    reverse: false
+    reverse: false,
   },
   {
     id: "roadster",
@@ -73,10 +78,10 @@ const models = [
     specs: {
       range: "620 mi",
       acceleration: "1.9 s",
-      topSpeed: "250+ mph"
+      topSpeed: "250+ mph",
     },
-    reverse: true
-  }
+    reverse: true,
+  },
 ];
 
 export default function Home() {
@@ -84,15 +89,22 @@ export default function Home() {
     <main className="bg-black min-h-screen text-white overflow-x-hidden selection:bg-[#E31937] selection:text-white">
       <Navigation />
       <Hero />
-      
+
+      <VehicleGridSection />
+
       <div id="models">
         {models.map((model) => (
           <ModelShowcase key={model.id} {...model} />
         ))}
       </div>
 
+      <FSDSection />
+      <EnergySection />
+      <ChargingSection />
+
       <CommunityChat />
       <Footer />
+      <QuickActionsBar />
     </main>
   );
 }
