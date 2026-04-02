@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Tesla Community"
+version = "1.0.0"
+id = "artifacts/tesla-site"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19763
+
+[services.development]
+run = "pnpm --filter @workspace/tesla-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tesla-site", "run", "build" ]
+publicDir = "artifacts/tesla-site/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19763"
+BASE_PATH = "/"

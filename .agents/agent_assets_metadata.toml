@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "7_dmyaNIQGhpKaIM4tDGU"
+uri = "file://artifacts/tesla-site/src/assets/model-s.png"
+type = "image"
+title = "Tesla Model S white"
+
+[[generated]]
+id = "W_E8LoIytdeZS7ZsHDJt6"
+uri = "file://artifacts/tesla-site/src/assets/model-3.png"
+type = "image"
+title = "Tesla Model 3 red"
+
+[[generated]]
+id = "Y4RVP9wGdupN5ZhRgDNEB"
+uri = "file://artifacts/tesla-site/src/assets/model-x.png"
+type = "image"
+title = "Tesla Model X silver"
+
+[[generated]]
+id = "Futf3ueRXaPu4Jsgerm20"
+uri = "file://artifacts/tesla-site/src/assets/model-y.png"
+type = "image"
+title = "Tesla Model Y blue"
+
+[[generated]]
+id = "NIB3msyxqoIK55QS5NPEI"
+uri = "file://artifacts/tesla-site/src/assets/cybertruck.png"
+type = "image"
+title = "Tesla Cybertruck"
+
+[[generated]]
+id = "XzbgtCptAcRgehwnZY-r_"
+uri = "file://artifacts/tesla-site/src/assets/roadster.png"
+type = "image"
+title = "Tesla Roadster red"

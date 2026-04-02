@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Tesla Community API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Community chat operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chat/messages:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get all chat messages
+      responses:
+        "200":
+          description: List of chat messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: createChatMessage
+      tags: [chat]
+      summary: Create a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChatMessageBody"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+  /chat/messages/{id}:
+    delete:
+      operationId: deleteChatMessage
+      tags: [chat]
+      summary: Delete a chat message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+  /chat/stats:
+    get:
+      operationId: getChatStats
+      tags: [chat]
+      summary: Get community chat statistics
+      responses:
+        "200":
+          description: Chat stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatStats"
+
 components:
   schemas:
     HealthStatus:
@@ -33,4 +91,57 @@ components:
           type: string
       required:
         - status
-
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        message:
+          type: string
+        model:
+          type: string
+          nullable: true
+          description: Tesla model being discussed
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - message
+        - createdAt
+    CreateChatMessageBody:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 50
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        model:
+          type: string
+          nullable: true
+      required:
+        - username
+        - message
+    ChatStats:
+      type: object
+      properties:
+        totalMessages:
+          type: integer
+        totalUsers:
+          type: integer
+        mostDiscussedModel:
+          type: string
+          nullable: true
+        messagesLast24h:
+          type: integer
+      required:
+        - totalMessages
+        - totalUsers
+        - messagesLast24h
